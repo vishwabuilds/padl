@@ -72,6 +72,22 @@ h2{font-size:34px;font-weight:700;color:var(--navy);margin-bottom:6px;}
 a.card:hover{border-color:var(--blue);}
 a.card:hover h3{text-decoration:underline;}
 a.card .status{color:var(--blue);}
+button.card{font:inherit;color:inherit;text-align:left;cursor:pointer;padding:0;line-height:1.6;}
+button.card:hover{border-color:var(--blue);}
+button.card:hover h3{text-decoration:underline;}
+button.card .art,button.card .body,button.card h3,button.card p,button.card small,button.card .status{display:block;}
+button.card .body{display:flex;width:100%;}
+button.card .art{width:100%;}
+button.card .status{color:var(--blue);margin-top:auto;}
+.c6{background:#B45309;}.c7{background:#0E7490;}
+dialog{margin:auto;width:min(400px,calc(100% - 32px));border:0;border-radius:16px;padding:28px;color:var(--ink);box-shadow:0 20px 60px rgba(11,33,73,.3);}
+dialog::backdrop{background:rgba(11,33,73,.6);}
+dialog h2{font-size:24px;}
+dialog label{display:block;font-weight:500;margin-top:16px;}
+dialog input{width:100%;font:inherit;padding:11px 12px;margin-top:4px;border:1px solid #80868B;border-radius:8px;}
+dialog .err{color:#B3261E;font-size:14.5px;min-height:1.6em;margin:10px 0;}
+dialog .btn{border:0;cursor:pointer;font-family:inherit;padding:12px 24px;}
+dialog .cancel{background:#E8EAED;color:var(--ink);}
 .card.soon{filter:grayscale(1);opacity:.55;cursor:default;}
 .card.soon .status{color:var(--mute);font-weight:500;}
 
@@ -129,9 +145,9 @@ footer b{color:var(--navy);}
     <div class="glance">
       <span class="tag">2026-2027</span>
       <small>PADL at a glance</small>
-      <div class="big">5 courses</div>
+      <div class="big">7 courses</div>
       <p>planned for the 2026-2027 academic year</p>
-      <div class="row"><span>Open now</span><b>2</b></div>
+      <div class="row"><span>Open now</span><b>4</b></div>
       <div class="row"><span>Opening this academic year</span><b>3</b></div>
     </div>
   </div>
@@ -153,6 +169,14 @@ footer b{color:var(--navy);}
         <div class="art c5"><small>Open now</small></div>
         <div class="body"><h3>Introduction to Control Theory</h3><p>3 units with readings, worked examples and practice questions.</p><div class="status">Open course &rarr;</div></div>
       </a>
+      <button type="button" class="card" data-course="verbal_reasoning" aria-haspopup="dialog">
+        <span class="art c6"><small>Sign in required</small></span>
+        <span class="body"><h3>Verbal Reasoning</h3><span class="status">Sign in to open &rarr;</span></span>
+      </button>
+      <button type="button" class="card" data-course="quantitative_reasoning" aria-haspopup="dialog">
+        <span class="art c7"><small>Sign in required</small></span>
+        <span class="body"><h3>Quantitative Reasoning</h3><span class="status">Sign in to open &rarr;</span></span>
+      </button>
       <div class="card soon" aria-disabled="true">
         <div class="art c2"></div>
         <div class="body"><h3>Design Thinking in Healthcare</h3><div class="status">Available in 2026-2027 Academic Year</div></div>
@@ -185,6 +209,19 @@ footer b{color:var(--navy);}
   </div>
 </div>
 
+<dialog id="signin" aria-labelledby="signin-title">
+  <form id="signin-form">
+    <h2 id="signin-title">Sign in</h2>
+    <p id="signin-for"></p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required autofocus>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <p class="err" id="signin-err" role="alert"></p>
+    <div class="btns"><button type="submit" class="btn p">Sign in</button><button type="button" class="btn cancel" id="signin-cancel">Cancel</button></div>
+  </form>
+</dialog>
+
 <footer><div class="wrap"><span><b>PADL</b> - Platform for Asynchronous Digital Learning</span><span>Built by V. A. Sivamurugan</span></div></footer>
 
 <script>
@@ -201,6 +238,33 @@ footer b{color:var(--navy);}
   }
   window.addEventListener('hashchange',show);
   show();
+})();
+</script>
+
+<script>
+(function(){
+  var base='https://vishwabuilds.github.io/padl/',url='';
+  var accounts=['38bd747e9f5fdcc6d344d269f515861093eb434d1c8393a2d328ec1f48477059','03503814dde968b3f59daaa3f08cc80e112dec23e9435e73a460ea36d0b92862'];
+  var box=document.getElementById('signin'),form=document.getElementById('signin-form'),err=document.getElementById('signin-err');
+  document.querySelectorAll('[data-course]').forEach(function(card){
+    card.addEventListener('click',function(){
+      url=base+card.dataset.course;
+      document.getElementById('signin-for').textContent='Sign in to open '+card.querySelector('h3').textContent+'.';
+      form.reset();err.textContent='';box.showModal();
+    });
+  });
+  document.getElementById('signin-cancel').addEventListener('click',function(){box.close();});
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    err.textContent='';
+    try{
+      var text=form.email.value.trim().toLowerCase()+':'+form.password.value;
+      var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+      var hex=Array.from(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0');}).join('');
+      if(accounts.indexOf(hex)>-1){box.close();location.href=url;}
+      else err.textContent='Email or password is incorrect.';
+    }catch(x){err.textContent='Sign-in needs a secure (https) connection.';}
+  });
 })();
 </script>
 </body>
